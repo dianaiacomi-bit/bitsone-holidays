@@ -1147,14 +1147,14 @@ export const PUBLIC_HOLIDAYS_2026: PublicHoliday[] = [
 ];
 
 export const LEAVE_CALENDAR_COLORS: Record<string, { bg: string; label: string }> = {
-  'Vacation Day': { bg: '#8B5CF6', label: 'Vacation Day' },
-  'Medical': { bg: '#EAB308', label: 'Medical' },
+  'Vacation Day': { bg: '#2563EB', label: 'Vacation Day' },
+  'Medical': { bg: '#D97706', label: 'Medical' },
   'Blood Donation': { bg: '#E31B23', label: 'Blood Donation' },
   'Unpaid Leave': { bg: '#6B7280', label: 'Unpaid Leave' },
   'National Day': { bg: '#16A34A', label: 'National Day' },
-  'Special Leave': { bg: '#3B82F6', label: 'Special Leave' },
-  'Recuperare': { bg: '#0D9488', label: 'Recuperare' },
-  'Concediu fara plata': { bg: '#4B5563', label: 'Concediu fara plata' },
+  'Special Leave': { bg: '#7C3AED', label: 'Special Leave' },
+  'Recuperare': { bg: '#0891B2', label: 'Recuperare' },
+  'Concediu fara plata': { bg: '#6B7280', label: 'Concediu fara plata' },
 };
 
 export const INITIAL_ADJUSTMENTS: BalanceAdjustment[] = [

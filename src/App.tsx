@@ -202,7 +202,7 @@ export default function App() {
 
   // Download PDF summary
   const handleDownloadPdf = (req: LeaveRequest) => {
-    const content = `BITSTONE LEAVE CONFIRMATION
+    const content = `BitStone Leave Confirmation
 ========================================
 Employee: ${req.employeeName}
 Team: ${req.teamName}
@@ -399,11 +399,10 @@ BitStone Holidays · hub.bitstone.eu`;
       {/* Toast Notification */}
       {toastMessage && (
         <div
-          style={{ borderRadius: '8px' }}
-          className="fixed bottom-6 right-6 z-50 bg-[#111827] text-white px-4 py-3 shadow-xl border border-gray-800 flex items-center gap-2.5 text-xs animate-in slide-in-from-bottom-2"
+          className="fixed bottom-6 right-6 z-50 bg-[#111827] text-white px-4 py-3 shadow-lg border border-gray-800 rounded-xl flex items-center gap-2.5 text-xs"
         >
-          <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
-          <span>{toastMessage}</span>
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span className="text-gray-100">{toastMessage}</span>
         </div>
       )}
     </div>

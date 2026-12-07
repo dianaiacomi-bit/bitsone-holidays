@@ -109,7 +109,6 @@ export const SimpleUserDashboard: React.FC<SimpleUserDashboardProps> = ({
       .filter((r) => r.status === 'approved')
       .reduce((sum, r) => sum + (r.workingDays || 0), 0);
     if (approvedCount > 0) return approvedCount;
-    // Inferred used days so far this year if not fully itemized in mock
     const inferred = baseAllocation + totalAdjustedDays - currentUser.daysRemaining - pendingDays;
     return inferred > 0 ? inferred : 0;
   }, [myRequests, baseAllocation, totalAdjustedDays, currentUser.daysRemaining, pendingDays]);
@@ -121,7 +120,6 @@ export const SimpleUserDashboard: React.FC<SimpleUserDashboardProps> = ({
   const historyItems: CombinedHistoryItem[] = useMemo(() => {
     const list: CombinedHistoryItem[] = [];
 
-    // Map requests
     for (const req of myRequests) {
       list.push({
         id: req.id,
@@ -137,7 +135,6 @@ export const SimpleUserDashboard: React.FC<SimpleUserDashboardProps> = ({
       });
     }
 
-    // Map adjustments
     for (const adj of userAdjustmentsForYear) {
       const sign = adj.adjustmentType === 'add' ? '+' : '-';
       const dateDisplay = adj.date ? formatDisplayDate(adj.date) : '—';
@@ -155,13 +152,12 @@ export const SimpleUserDashboard: React.FC<SimpleUserDashboardProps> = ({
       });
     }
 
-    // Sort chronologically descending
     return list.sort((a, b) => b.dateForSort.localeCompare(a.dateForSort));
   }, [myRequests, userAdjustmentsForYear]);
 
   // Download adjustment statement
   const handleDownloadAdjustmentDoc = (adj: BalanceAdjustment) => {
-    const content = `BITSTONE LEAVE ADJUSTMENT RECORD
+    const content = `BitStone Leave Adjustment Record
 ========================================
 Employee: ${adj.employeeName}
 Adjustment: ${adj.adjustmentType === 'add' ? `+${adj.days}` : `-${adj.days}`} business days
@@ -203,29 +199,24 @@ BitStone Holidays · hub.bitstone.eu`;
     return Math.max(0, totalEffectiveDays - (currentUser.daysRemaining || 0) - awaitingApproval);
   }, [myRequests, totalEffectiveDays, currentUser.daysRemaining, awaitingApproval]);
 
-  // Days Left: Days used + Awaiting approval + Days Left MUST equal Total Leave days INCLUDING adjustments
+  // Days Left
   const daysLeft = Math.max(0, totalEffectiveDays - daysUsed - awaitingApproval);
 
-  // Usage bar proportions:
-  // The whole bar length = Total Leave days including adjustments
-  // Filled portion = Days used (from left) + Awaiting approval (flush next)
-  // Grey remainder = Days Left
   const totalForBar = Math.max(totalEffectiveDays, 1);
   const usedWidth = Math.max(0, Math.min(100, (daysUsed / totalForBar) * 100));
   const awaitingWidth = Math.max(0, Math.min(100 - usedWidth, (awaitingApproval / totalForBar) * 100));
 
   return (
     <div className="space-y-6">
-      {/* Page Title: "My Leaves" on left, "Add Leave" button on right */}
+      {/* Page Title: "My leaves" on left, "Add leave" button on right */}
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-medium text-[#111827]">
-          My Leaves
+        <h1 className="text-2xl font-bold text-[#111827]">
+          My leaves
         </h1>
         {onOpenAddLeave && (
           <button
             onClick={onOpenAddLeave}
-            style={{ borderRadius: '8px' }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C9161E] transition-colors shadow-xs whitespace-nowrap cursor-pointer active:scale-[0.98]"
+            className="h-9 inline-flex items-center gap-1.5 px-4 text-xs font-semibold text-white bg-[#E31B23] hover:bg-[#c8161d] rounded-lg transition-colors shadow-xs whitespace-nowrap cursor-pointer active:scale-[0.98]"
           >
             <Plus className="w-3.5 h-3.5 text-white stroke-[2.5]" />
             <span>Add leave</span>
@@ -233,47 +224,46 @@ BitStone Holidays · hub.bitstone.eu`;
         )}
       </div>
 
-      {/* Summary Strip (sits directly on the page, no card background, no border) */}
+      {/* Summary Strip */}
       <div className="space-y-4">
-        {/* Top: 5 evenly distributed sections (Days Left, Awaiting approval, Days used, Total Leave days, Year) */}
         <div className="grid grid-cols-2 sm:grid-cols-12 gap-y-4 gap-x-6 items-start w-full">
-          {/* 1. Days left (first) */}
+          {/* 1. Days left */}
           <div className="sm:col-span-2 flex flex-col">
-            <span className="text-[13px] font-medium text-[#6B7280] mb-2.5">
+            <span className="text-[13px] font-medium text-gray-500 mb-2.5">
               Days left
             </span>
-            <span className="text-3xl font-medium text-[#111827] leading-none">
+            <span className="text-3xl font-bold text-[#111827] leading-none">
               {daysLeft}
             </span>
           </div>
 
           {/* 2. Pending */}
           <div className="sm:col-span-2 flex flex-col">
-            <span className="text-[13px] font-medium text-[#6B7280] mb-2.5">
+            <span className="text-[13px] font-medium text-gray-500 mb-2.5">
               Pending
             </span>
-            <span className="text-3xl font-medium text-[#111827] leading-none">
+            <span className="text-3xl font-bold text-[#111827] leading-none">
               {awaitingApproval}
             </span>
           </div>
 
           {/* 3. Days used */}
           <div className="sm:col-span-2 flex flex-col">
-            <span className="text-[13px] font-medium text-[#6B7280] mb-2.5">
+            <span className="text-[13px] font-medium text-gray-500 mb-2.5">
               Days used
             </span>
-            <span className="text-3xl font-medium text-[#111827] leading-none">
+            <span className="text-3xl font-bold text-[#111827] leading-none">
               {daysUsed}
             </span>
           </div>
 
           {/* 4. Total leave days */}
           <div className="sm:col-span-3 flex flex-col">
-            <span className="text-[13px] font-medium text-[#6B7280] mb-2.5">
+            <span className="text-[13px] font-medium text-gray-500 mb-2.5">
               Total leave days
             </span>
             <div className="flex items-center gap-1.5 leading-none">
-              <span className="text-3xl font-medium text-[#111827]">
+              <span className="text-3xl font-bold text-[#111827]">
                 {totalEffectiveDays}
               </span>
               {userAdjustmentsForYear.length > 0 && (
@@ -289,14 +279,14 @@ BitStone Holidays · hub.bitstone.eu`;
                       setShowAdjustmentsTooltip((prev) => !prev);
                     }}
                     aria-label="View adjustments breakdown"
-                    className="p-0.5 text-[#9CA3AF] hover:text-[#111827] focus:outline-none transition-colors"
+                    className="p-0.5 text-gray-400 hover:text-[#111827] focus:outline-none transition-colors cursor-pointer"
                   >
                     <Info className="w-4 h-4" />
                   </button>
 
                   <div
                     role="tooltip"
-                    className={`absolute bottom-full left-0 sm:left-1/2 sm:-translate-x-1/2 mb-2 px-3 py-2 text-xs font-normal text-white bg-[#111827] rounded-md shadow-xl z-50 pointer-events-none transition-all duration-150 max-w-[280px] sm:max-w-none sm:whitespace-nowrap ${
+                    className={`absolute bottom-full left-0 sm:left-1/2 sm:-translate-x-1/2 mb-2 px-3 py-2 text-xs font-normal text-gray-100 bg-[#111827] border border-gray-800 rounded-lg shadow-xl z-50 pointer-events-none transition-all duration-150 max-w-[280px] sm:max-w-none sm:whitespace-nowrap ${
                       showAdjustmentsTooltip
                         ? 'opacity-100 visible'
                         : 'opacity-0 invisible group-hover:opacity-100 group-hover:visible'
@@ -310,15 +300,15 @@ BitStone Holidays · hub.bitstone.eu`;
             </div>
           </div>
 
-          {/* 5. Year selector: a bit more room than the metrics */}
+          {/* 5. Year selector */}
           <div className="sm:col-span-3 flex flex-col sm:items-end">
-            <span className="text-[13px] font-medium text-[#6B7280] mb-2.5">
+            <span className="text-[13px] font-medium text-gray-500 mb-2.5">
               Year
             </span>
             <CustomSelect
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="bg-white text-[#111827] border border-[#E5E7EB] hover:bg-gray-50 focus:border-[#E31B23] shadow-2xs font-medium text-sm w-[110px]"
+              className="w-[100px]"
             >
               <option value={2026}>2026</option>
               <option value={2025}>2025</option>
@@ -329,72 +319,66 @@ BitStone Holidays · hub.bitstone.eu`;
 
         {/* USAGE BAR: Consumed vs remaining */}
         <div className="w-full flex flex-col gap-2 pt-1">
-          <div className="w-full bg-[#E5E7EB] rounded-[4px] h-[16px] overflow-hidden flex">
+          <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden flex">
             {usedWidth > 0 && (
               <div
                 style={{ width: `${usedWidth}%` }}
-                className="bg-[#475569] h-full transition-all duration-300"
+                className="bg-[#111827] h-full transition-all duration-300"
                 title={`Days used: ${daysUsed} days`}
               />
             )}
             {awaitingWidth > 0 && (
               <div
                 style={{ width: `${awaitingWidth}%` }}
-                className="bg-[#F59E0B] h-full transition-all duration-300"
+                className="bg-amber-400 h-full transition-all duration-300"
                 title={`Pending: ${awaitingApproval} days`}
               />
             )}
           </div>
 
-          {/* Legend: dot for Days used and Pending only (no counts in parentheses) */}
-          <div className="flex items-center gap-5 text-xs text-[#6B7280] font-medium pt-0.5">
+          {/* Legend */}
+          <div className="flex items-center gap-5 text-xs text-gray-500 font-medium pt-0.5">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#475569]" />
+              <span className="w-2 h-2 rounded-full bg-[#111827]" />
               <span>Days used</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
+              <span className="w-2 h-2 rounded-full bg-amber-400" />
               <span>Pending</span>
             </span>
           </div>
         </div>
       </div>
 
-      {/* 2. Below the strip: user's own leave history table renamed to "History" */}
-      <div
-        className="bg-white border border-[#D1D5DB] shadow-xs"
-        style={{ borderRadius: '12px' }}
-      >
-        {/* Table header renamed to "History", font-medium */}
-        <div className="p-4 border-b border-[#D1D5DB] font-medium text-sm text-[#111827]">
+      {/* History table */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs">
+        <div className="p-4 border-b border-gray-200 font-semibold text-sm text-[#111827]">
           History
         </div>
 
         {historyItems.length === 0 ? (
-          <div className="p-12 text-center text-xs text-[#6B7280]">
+          <div className="p-12 text-center text-xs text-gray-500">
             No leave requests recorded for {selectedYear}.
           </div>
         ) : (
           <div className="overflow-visible">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#D1D5DB] bg-[#F3F4F6] text-[#374151] uppercase tracking-wider font-semibold text-[11px]">
+                <tr className="border-b border-gray-200 bg-gray-50/70 text-gray-500 uppercase tracking-wider font-semibold text-[11px]">
                   <th className="px-5 py-3.5">DURATION</th>
                   <th className="px-4 py-3.5">FROM</th>
                   <th className="px-4 py-3.5">TO</th>
                   <th className="px-4 py-3.5">TYPE</th>
                   <th className="px-4 py-3.5">DESCRIPTION</th>
                   <th className="px-4 py-3.5">STATUS</th>
-                  {/* Keep Current Team Lead column ONLY for Simple User; removed for Super Admin and Team Lead */}
                   {!isApprover && (
                     <th className="px-4 py-3.5">CURRENT TEAM LEAD</th>
                   )}
                   <th className="px-5 py-3.5 text-right">ACTIONS</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D1D5DB]">
+              <tbody className="divide-y divide-gray-100">
                 {historyItems.map((item, idx) => {
-                  // For the last 2 rows, open menu upwards so it is never clipped
                   const openUpwards = idx >= historyItems.length - 2;
 
                   return (
@@ -402,16 +386,16 @@ BitStone Holidays · hub.bitstone.eu`;
                       key={item.id}
                       className={
                         item.isAdjustment
-                          ? 'bg-amber-50/20 hover:bg-amber-50/40 transition-colors'
-                          : 'hover:bg-gray-100/70 transition-colors'
+                          ? 'bg-gray-50/50 hover:bg-gray-50 transition-colors'
+                          : 'hover:bg-gray-50/70 transition-colors'
                       }
                     >
-                      {/* DURATION (strictly Figtree 500, no font-mono) */}
-                      <td className="px-5 py-4 font-medium text-[#111827] whitespace-nowrap">
+                      {/* DURATION */}
+                      <td className="px-5 py-4 font-semibold text-[#111827] whitespace-nowrap">
                         <span
                           className={
                             item.isAdjustment && item.durationText.startsWith('+')
-                              ? 'text-[#065F46] font-semibold'
+                              ? 'text-emerald-600 font-semibold'
                               : ''
                           }
                         >
@@ -420,75 +404,62 @@ BitStone Holidays · hub.bitstone.eu`;
                       </td>
 
                       {/* FROM */}
-                      <td className="px-4 py-4 text-[#111827] whitespace-nowrap">
+                      <td className="px-4 py-4 font-medium text-gray-700 whitespace-nowrap">
                         {item.fromText}
                       </td>
 
                       {/* TO */}
-                      <td className="px-4 py-4 text-[#111827] whitespace-nowrap">
+                      <td className="px-4 py-4 font-medium text-gray-700 whitespace-nowrap">
                         {item.toText}
                       </td>
 
-                      {/* TYPE: Same height as Status pill (h-[26px]), 8px border radius */}
+                      {/* TYPE */}
                       <td className="px-4 py-4 whitespace-nowrap">
                         <span
-                          style={{ borderRadius: '8px' }}
-                          className={`h-[26px] inline-flex items-center px-2.5 text-[11px] font-medium border whitespace-nowrap ${
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${
                             item.isAdjustment
-                              ? 'border-amber-300 text-amber-900 bg-amber-50'
-                              : 'border-gray-300 text-[#111827] bg-white'
+                              ? 'bg-blue-50 text-blue-700 border border-blue-200/60'
+                              : 'bg-gray-100 text-gray-700'
                           }`}
                         >
                           {item.type}
                         </span>
                       </td>
 
-                      {/* DESCRIPTION column */}
-                      <td className="px-4 py-4 text-[#4B5563] text-xs max-w-xs break-words">
+                      {/* DESCRIPTION */}
+                      <td className="px-4 py-4 text-gray-500 text-xs max-w-xs break-words">
                         {item.description}
                       </td>
 
-                      {/* STATUS: Same height as Type pill (h-[26px]), 40px radius, NO colored dot, soft tinted background with darker fill */}
+                      {/* STATUS */}
                       <td className="px-4 py-4 whitespace-nowrap">
                         {item.status === 'applied' ? (
-                          <span
-                            style={{ borderRadius: '40px' }}
-                            className="h-[26px] inline-flex items-center px-3 text-[11px] font-semibold bg-gray-100 text-[#374151] whitespace-nowrap"
-                          >
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200/60 whitespace-nowrap">
                             Applied
                           </span>
                         ) : item.status === 'approved' ? (
-                          <span
-                            style={{ borderRadius: '40px' }}
-                            className="h-[26px] inline-flex items-center px-3 text-[11px] font-semibold bg-emerald-100 text-[#064E3B] whitespace-nowrap"
-                          >
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60 whitespace-nowrap">
                             Approved
                           </span>
                         ) : item.status === 'pending' ? (
-                          <span
-                            style={{ borderRadius: '40px' }}
-                            className="h-[26px] inline-flex items-center px-3 text-[11px] font-semibold bg-orange-100 text-[#7C2D12] whitespace-nowrap"
-                          >
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/60 whitespace-nowrap">
                             Pending
                           </span>
                         ) : (
-                          <span
-                            style={{ borderRadius: '40px' }}
-                            className="h-[26px] inline-flex items-center px-3 text-[11px] font-semibold bg-red-100 text-[#7F1D1D] whitespace-nowrap"
-                          >
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-red-700 border border-red-200/60 whitespace-nowrap">
                             Declined
                           </span>
                         )}
                       </td>
 
-                      {/* CURRENT TEAM LEAD: only rendered for Simple User */}
+                      {/* CURRENT TEAM LEAD */}
                       {!isApprover && (
-                        <td className="px-4 py-4 text-[#111827] font-medium whitespace-nowrap">
+                        <td className="px-4 py-4 text-gray-700 whitespace-nowrap">
                           {item.rawRequest?.responsibleTl || currentUser.leadName || 'Dan Bilauca'}
                         </td>
                       )}
 
-                      {/* ACTIONS: 3-dots icon button with dropdown menu, never clipped */}
+                      {/* ACTIONS */}
                       <td className="px-5 py-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end relative">
                           <button
@@ -496,8 +467,7 @@ BitStone Holidays · hub.bitstone.eu`;
                               e.stopPropagation();
                               setOpenMenuId(openMenuId === item.id ? null : item.id);
                             }}
-                            style={{ borderRadius: '8px' }}
-                            className="w-8 h-8 flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-gray-100 transition-colors"
+                            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-[#111827] hover:bg-gray-100 transition-colors cursor-pointer"
                             title="More options"
                           >
                             <MoreVertical className="w-4 h-4" />
@@ -505,10 +475,9 @@ BitStone Holidays · hub.bitstone.eu`;
 
                           {openMenuId === item.id && (
                             <div
-                              style={{ borderRadius: '8px' }}
                               className={`absolute right-0 ${
                                 openUpwards ? 'bottom-full mb-1' : 'top-full mt-1'
-                              } w-36 bg-white border border-[#D1D5DB] shadow-lg py-1 z-50 text-left text-xs font-medium`}
+                              } w-36 bg-white border border-gray-200 rounded-xl shadow-lg py-1 z-50 text-left text-xs font-normal`}
                               onClick={(e) => e.stopPropagation()}
                             >
                               {item.isAdjustment && item.rawAdjustment ? (
@@ -517,9 +486,9 @@ BitStone Holidays · hub.bitstone.eu`;
                                     handleDownloadAdjustmentDoc(item.rawAdjustment!);
                                     setOpenMenuId(null);
                                   }}
-                                  className="w-full text-left px-3 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2"
+                                  className="w-full text-left px-3 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2 transition-colors cursor-pointer"
                                 >
-                                  <Download className="w-3.5 h-3.5 text-[#6B7280]" />
+                                  <Download className="w-3.5 h-3.5 text-gray-500" />
                                   <span>Download</span>
                                 </button>
                               ) : item.status === 'pending' ? (
@@ -529,9 +498,9 @@ BitStone Holidays · hub.bitstone.eu`;
                                       if (item.rawRequest) onCancelRequest?.(item.rawRequest.id);
                                       setOpenMenuId(null);
                                     }}
-                                    className="w-full text-left px-3 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2"
+                                    className="w-full text-left px-3 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2 transition-colors cursor-pointer"
                                   >
-                                    <X className="w-3.5 h-3.5 text-[#6B7280]" />
+                                    <X className="w-3.5 h-3.5 text-gray-500" />
                                     <span>Cancel request</span>
                                   </button>
                                   <button
@@ -539,9 +508,9 @@ BitStone Holidays · hub.bitstone.eu`;
                                       if (item.rawRequest) onDownloadPdf(item.rawRequest);
                                       setOpenMenuId(null);
                                     }}
-                                    className="w-full text-left px-3 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2"
+                                    className="w-full text-left px-3 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2 transition-colors cursor-pointer"
                                   >
-                                    <Download className="w-3.5 h-3.5 text-[#6B7280]" />
+                                    <Download className="w-3.5 h-3.5 text-gray-500" />
                                     <span>Download</span>
                                   </button>
                                 </>
@@ -551,9 +520,9 @@ BitStone Holidays · hub.bitstone.eu`;
                                     if (item.rawRequest) onDownloadPdf(item.rawRequest);
                                     setOpenMenuId(null);
                                   }}
-                                  className="w-full text-left px-3 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2"
+                                  className="w-full text-left px-3 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2 transition-colors cursor-pointer"
                                 >
-                                  <Download className="w-3.5 h-3.5 text-[#6B7280]" />
+                                  <Download className="w-3.5 h-3.5 text-gray-500" />
                                   <span>Download</span>
                                 </button>
                               )}

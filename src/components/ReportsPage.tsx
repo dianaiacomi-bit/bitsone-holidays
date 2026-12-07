@@ -26,7 +26,6 @@ const FULL_MONTH_NAMES = [
 // Romanian single-letter day abbreviations: D (Duminică), L (Luni), M (Marți), M (Miercuri), J (Joi), V (Vineri), S (Sâmbătă)
 const ROMANIAN_WEEKDAYS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
-// Realistic functions for company employees
 const EMPLOYEE_FUNCTIONS: Record<string, string> = {
   'emp-monica-r': 'Chief Financial Officer',
   'emp-dan-b': 'Team Lead / Senior .NET Developer',
@@ -110,15 +109,12 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
   const employees = propEmployees || EMPLOYEES_DATA;
   const requests = propRequests || INITIAL_LEAVE_REQUESTS;
 
-  // Real world reference: 2026-10 (October 2026 is current month)
   const today = useMemo(() => new Date(), []);
   const currentYear = today.getFullYear();
-  const currentMonth = today.getMonth(); // 0-indexed (9 = October)
+  const currentMonth = today.getMonth();
 
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [activeMonth, setActiveMonth] = useState<number>(currentMonth);
-
-  // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -128,7 +124,6 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
     }, 3500);
   };
 
-  // When year changes, ensure activeMonth is not disabled in the new year
   const handleYearChange = (newYear: number) => {
     setSelectedYear(newYear);
     if (newYear === currentYear && activeMonth > currentMonth) {
@@ -136,12 +131,10 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
     }
   };
 
-  // Number of days in the currently selected month
   const daysInActiveMonth = useMemo(() => {
     return new Date(selectedYear, activeMonth + 1, 0).getDate();
   }, [selectedYear, activeMonth]);
 
-  // Total standard business days in the active month
   const totalBusinessDaysInMonth = useMemo(() => {
     let count = 0;
     for (let d = 1; d <= daysInActiveMonth; d++) {
@@ -160,7 +153,6 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
 
   const monthlyNorma = totalBusinessDaysInMonth * 8;
 
-  // Build report per employee for the active month
   const reportsData: EmployeeMonthReport[] = useMemo(() => {
     return employees.map((emp) => {
       const functionTitle = getEmployeeFunction(emp);
@@ -180,7 +172,6 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
         const holiday = PUBLIC_HOLIDAYS_2026.find((h) => h.date === dateStr);
         const isHoliday = !!holiday && !isWeekend;
 
-        // Check if employee has an approved leave covering this date
         const approvedLeave = requests.find(
           (r) =>
             r.employeeId === emp.id &&
@@ -216,7 +207,6 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
             dayWorked = 0;
           }
         } else {
-          // Standard full-time workday auto-filled from Jira
           dayWorked = 8;
           workedHours += 8;
         }
@@ -251,7 +241,6 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
     });
   }, [employees, requests, selectedYear, activeMonth, daysInActiveMonth, monthlyNorma]);
 
-  // Export current month's pontaj as CSV
   const handleExport = () => {
     const monthName = FULL_MONTH_NAMES[activeMonth];
     const daysHeader = Array.from({ length: 31 }, (_, i) => String(i + 1));
@@ -317,31 +306,28 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* 1. Page Header: Title (Figtree 500 font-medium) + Single Export Button */}
+      {/* 1. Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-medium text-[#111827]">
+          <h1 className="text-2xl font-bold text-[#111827]">
             Reports
           </h1>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+          <p className="text-xs text-gray-500 mt-0.5">
             Monthly attendance & worked hours report auto-filled from Jira and approved leave requests.
           </p>
         </div>
 
-        {/* Single Export button that exports the currently open month's pontaj */}
         <button
           onClick={handleExport}
-          style={{ borderRadius: '8px' }}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-[#E31B23] hover:bg-[#c9141b] transition-colors shadow-2xs cursor-pointer active:scale-[0.98]"
+          className="h-9 inline-flex items-center gap-2 px-4 text-xs font-semibold text-white bg-[#E31B23] hover:bg-[#c8161d] rounded-lg transition-colors shadow-2xs cursor-pointer active:scale-[0.98]"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Export pontaj</span>
         </button>
       </div>
 
-      {/* 2. Month Tabs + Year Selector Bar directly on page surface with bottom border divider */}
-      <div className="border-b border-[#E5E7EB] pb-3 flex flex-wrap items-center justify-between gap-3">
-        {/* Month tabs row - matching Requests tabs UI */}
+      {/* 2. Month Tabs + Year Selector Bar directly on page surface with thin bottom border */}
+      <div className="border-b border-gray-200 pb-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1 overflow-x-auto max-w-full pb-0.5 sm:pb-0 scrollbar-thin text-xs font-semibold">
           {MONTH_NAMES.map((label, idx) => {
             const isFutureMonth =
@@ -354,9 +340,8 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
                 <button
                   key={label}
                   disabled
-                  style={{ borderRadius: '8px' }}
                   title="Future month not available"
-                  className="px-3.5 py-1.5 text-xs font-semibold text-gray-300 cursor-not-allowed select-none whitespace-nowrap"
+                  className="h-8 px-3 text-xs font-semibold text-gray-300 rounded-lg cursor-not-allowed select-none whitespace-nowrap inline-flex items-center"
                 >
                   {label}
                 </button>
@@ -367,11 +352,10 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
               <button
                 key={label}
                 onClick={() => setActiveMonth(idx)}
-                style={{ borderRadius: '8px' }}
-                className={`px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`h-8 px-3 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap inline-flex items-center cursor-pointer ${
                   isActive
-                    ? 'bg-gray-100 text-[#111827]'
-                    : 'text-[#6B7280] hover:text-[#111827] hover:bg-gray-50'
+                    ? 'bg-gray-200/80 text-[#111827]'
+                    : 'text-gray-500 hover:text-[#111827] hover:bg-gray-100'
                 }`}
               >
                 {label}
@@ -380,12 +364,11 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
           })}
         </div>
 
-        {/* Right side: ONLY the Year Selector */}
         <div className="flex items-center ml-auto">
           <CustomSelect
             value={selectedYear}
             onChange={(e) => handleYearChange(Number(e.target.value))}
-            className="h-8 text-xs font-semibold"
+            className="w-[88px] h-8"
           >
             <option value={2026}>2026</option>
             <option value={2025}>2025</option>
@@ -394,42 +377,32 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
         </div>
       </div>
 
-      {/* 3. Table Surface & Fixed-height Container for permanent horizontal scrollbar visibility */}
-      <div
-        className="bg-white border border-[#E5E7EB] shadow-xs overflow-hidden flex flex-col"
-        style={{ borderRadius: '12px' }}
-      >
-        {/* Fixed-height container: horizontal scrollbar is ALWAYS visible in viewport */}
+      {/* 3. Table Surface */}
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden flex flex-col">
         <div 
           style={{ height: 'calc(100vh - 220px)', minHeight: '380px' }}
           className="overflow-auto relative"
         >
           <table className="w-full border-collapse text-left text-xs">
             {/* Sticky Header Row */}
-            <thead className="sticky top-0 z-20 bg-[#F9FAFB] shadow-[0_1px_2px_rgba(0,0,0,0.06)] select-none">
-              <tr className="border-b border-[#E5E7EB] text-[#374151] font-semibold text-[11px]">
+            <thead className="sticky top-0 z-20 bg-gray-50 shadow-[0_1px_2px_rgba(0,0,0,0.05)] select-none">
+              <tr className="border-b border-gray-200 text-gray-500 font-semibold text-[11px]">
                 {/* 1. Row number (#) - Sticky left: 0 */}
-                <th className="sticky top-0 left-0 z-30 bg-[#F9FAFB] px-1.5 py-1.5 text-center w-8 min-w-[32px] max-w-[32px] border-r border-[#E5E7EB]">
+                <th className="sticky top-0 left-0 z-30 bg-gray-50 px-1.5 py-1.5 text-center w-8 min-w-[32px] max-w-[32px] border-r border-gray-200">
                   #
                 </th>
 
-                {/* 2. Name - Sticky left: 32px with thin sticky right divider line */}
-                <th
-                  style={{
-                    boxShadow: '2px 0 4px rgba(0, 0, 0, 0.05)',
-                  }}
-                  className="sticky top-0 left-[32px] z-30 bg-[#F9FAFB] px-2.5 py-1.5 w-[145px] min-w-[145px] max-w-[145px] border-r border-[#D1D5DB] relative"
-                >
+                {/* 2. Name - Sticky left: 32px with 2px sticky right divider line */}
+                <th className="sticky top-0 left-[32px] z-30 bg-gray-50 px-2.5 py-1.5 w-[145px] min-w-[145px] max-w-[145px] border-r-2 border-gray-300 shadow-[2px_0_4px_rgba(0,0,0,0.05)]">
                   <span>Name</span>
-                  <span className="absolute right-0 top-0 bottom-0 w-px bg-[#D1D5DB] pointer-events-none z-30" />
                 </th>
 
-                {/* 3. Function - Scrollable (sticky top only for header row) */}
-                <th className="sticky top-0 z-20 bg-[#F9FAFB] px-2 py-1.5 w-[115px] min-w-[115px] max-w-[115px] border-r border-[#E5E7EB]">
+                {/* 3. Function - Scrollable */}
+                <th className="sticky top-0 z-20 bg-gray-50 px-2 py-1.5 w-[115px] min-w-[115px] max-w-[115px] border-r border-gray-200">
                   Function
                 </th>
 
-                {/* 4. Days 1–31 with Romanian weekday letter ABOVE day number */}
+                {/* 4. Days 1–31 */}
                 {Array.from({ length: 31 }, (_, i) => {
                   const dayNum = i + 1;
                   const exists = dayNum <= daysInActiveMonth;
@@ -442,85 +415,77 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
                   return (
                     <th
                       key={dayNum}
-                      className={`py-1 px-0.5 text-center min-w-[28px] max-w-[28px] border-r border-[#E5E7EB] ${
+                      className={`py-1 px-0.5 text-center min-w-[28px] max-w-[28px] border-r border-gray-200 ${
                         !exists
                           ? 'bg-gray-100/60 text-gray-300'
                           : isWeekend
-                          ? 'bg-[#E5E7EB]/80 text-[#374151] font-bold'
-                          : 'bg-[#F9FAFB] text-[#111827]'
+                          ? 'bg-gray-200/70 text-[#111827] font-bold'
+                          : 'bg-gray-50 text-[#111827]'
                       }`}
                     >
                       <div className="flex flex-col items-center leading-tight">
-                        {/* Weekday letter ABOVE day number */}
-                        <span className={`text-[9px] font-bold ${isWeekend ? 'text-[#1F2937]' : 'text-[#6B7280]'}`}>
+                        <span className={`text-[9px] font-bold ${isWeekend ? 'text-[#111827]' : 'text-gray-400'}`}>
                           {exists && dow !== null ? ROMANIAN_WEEKDAYS[dow] : '-'}
                         </span>
-                        {/* Day number */}
                         <span className="text-[10px] font-semibold">{dayNum}</span>
                       </div>
                     </th>
                   );
                 })}
 
-                {/* 5. Summary columns (Light grey fill to separate from white day grid) */}
-                <th className="px-2 py-1.5 text-right min-w-[70px] bg-[#F3F4F6] text-[#111827] font-bold border-l-2 border-[#D1D5DB] border-r border-[#E5E7EB] whitespace-nowrap">
+                {/* 5. Summary columns */}
+                <th className="px-2 py-1.5 text-right min-w-[70px] bg-gray-50 text-[#111827] font-bold border-l border-r border-gray-200 whitespace-nowrap">
                   Total ore lucrate
                 </th>
-                <th className="px-1.5 py-1.5 text-right min-w-[50px] bg-[#F3F4F6] text-[#374151] font-semibold border-r border-[#E5E7EB] whitespace-nowrap">
+                <th className="px-1.5 py-1.5 text-right min-w-[50px] bg-gray-50 text-gray-500 font-semibold border-r border-gray-200 whitespace-nowrap">
                   Norma
                 </th>
-                <th className="px-1.5 py-1.5 text-right min-w-[42px] bg-[#F3F4F6] text-[#374151] font-semibold border-r border-[#E5E7EB] whitespace-nowrap">
+                <th className="px-1.5 py-1.5 text-right min-w-[42px] bg-gray-50 text-gray-500 font-semibold border-r border-gray-200 whitespace-nowrap">
                   CO
                 </th>
-                <th className="px-1.5 py-1.5 text-right min-w-[42px] bg-[#F3F4F6] text-[#374151] font-semibold border-r border-[#E5E7EB] whitespace-nowrap">
+                <th className="px-1.5 py-1.5 text-right min-w-[42px] bg-gray-50 text-gray-500 font-semibold border-r border-gray-200 whitespace-nowrap">
                   BO
                 </th>
-                <th className="px-1.5 py-1.5 text-right min-w-[42px] bg-[#F3F4F6] text-[#374151] font-semibold border-r border-[#E5E7EB] whitespace-nowrap">
+                <th className="px-1.5 py-1.5 text-right min-w-[42px] bg-gray-50 text-gray-500 font-semibold border-r border-gray-200 whitespace-nowrap">
                   CFS
                 </th>
-                <th className="px-1.5 py-1.5 text-right min-w-[50px] bg-[#F3F4F6] text-[#374151] font-semibold border-r border-[#E5E7EB] whitespace-nowrap">
+                <th className="px-1.5 py-1.5 text-right min-w-[50px] bg-gray-50 text-gray-500 font-semibold border-r border-gray-200 whitespace-nowrap">
                   Zile CO
                 </th>
-                <th className="px-1.5 py-1.5 text-right min-w-[50px] bg-[#F3F4F6] text-[#374151] font-semibold border-r border-[#E5E7EB] whitespace-nowrap">
+                <th className="px-1.5 py-1.5 text-right min-w-[50px] bg-gray-50 text-gray-500 font-semibold border-r border-gray-200 whitespace-nowrap">
                   Zile BO
                 </th>
-                <th className="px-1.5 py-1.5 text-right min-w-[56px] bg-[#F3F4F6] text-[#374151] font-semibold border-r border-[#E5E7EB] whitespace-nowrap">
+                <th className="px-1.5 py-1.5 text-right min-w-[56px] bg-gray-50 text-gray-500 font-semibold border-r border-gray-200 whitespace-nowrap">
                   Zile deleg
                 </th>
-                <th className="px-2 py-1.5 text-right min-w-[70px] bg-[#F3F4F6] text-[#374151] font-semibold whitespace-nowrap">
+                <th className="px-2 py-1.5 text-right min-w-[70px] bg-gray-50 text-gray-500 font-semibold whitespace-nowrap">
                   Zile neangajat
                 </th>
               </tr>
             </thead>
 
-            {/* Table Body (Compact rows, reduced padding, text wrapping on Name & Function) */}
-            <tbody className="divide-y divide-[#E5E7EB]">
+            {/* Table Body */}
+            <tbody className="divide-y divide-gray-100">
               {reportsData.map((rep, rowIndex) => {
                 return (
                   <tr
                     key={rep.employee.id}
-                    className="group hover:bg-[#F9FAFB] transition-colors"
+                    className="group hover:bg-gray-50/80 transition-colors"
                   >
-                    {/* 1. Row number (#) - Sticky left: 0 */}
-                    <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F9FAFB] px-1 py-1 text-center text-[10px] font-medium text-[#6B7280] border-r border-[#E5E7EB] w-8 min-w-[32px] max-w-[32px]">
+                    {/* 1. Row number (#) */}
+                    <td className="sticky left-0 z-10 bg-white group-hover:bg-gray-50 px-1 py-1 text-center text-[10px] font-normal text-gray-400 border-r border-gray-200 w-8 min-w-[32px] max-w-[32px] transition-colors">
                       {rowIndex + 1}
                     </td>
 
-                    {/* 2. Name - Sticky left: 32px with thin sticky right divider line */}
-                    <td
-                      style={{
-                        boxShadow: '2px 0 4px rgba(0, 0, 0, 0.05)',
-                      }}
-                      className="sticky left-[32px] z-10 bg-white group-hover:bg-[#F9FAFB] px-2.5 py-1 text-xs font-bold text-[#111827] border-r border-[#D1D5DB] w-[145px] min-w-[145px] max-w-[145px] leading-snug break-words whitespace-normal relative"
-                    >
+                    {/* 2. Name - Sticky left: 32px with 2px sticky right divider line */}
+                    <td className="sticky left-[32px] z-10 bg-white group-hover:bg-gray-50 px-2.5 py-1 text-xs font-semibold text-[#111827] border-r-2 border-gray-300 w-[145px] min-w-[145px] max-w-[145px] leading-snug break-words whitespace-normal transition-colors shadow-[2px_0_4px_rgba(0,0,0,0.05)]">
                       <span>{rep.employee.name}</span>
-                      <span className="absolute right-0 top-0 bottom-0 w-px bg-[#D1D5DB] pointer-events-none z-20" />
                     </td>
 
-                    {/* 3. Function - Scrollable */}
+                    {/* 3. Function */}
                     <td
                       title={rep.functionTitle}
-                      className="px-2 py-1 text-[11px] font-normal text-[#4B5563] border-r border-[#E5E7EB] w-[115px] min-w-[115px] max-w-[115px] leading-snug break-words whitespace-normal bg-white group-hover:bg-[#F9FAFB]"
+                      className="px-2 py-1 text-[11px] font-normal text-gray-500 border-r border-gray-200 w-[115px] min-w-[115px] max-w-[115px] leading-snug break-words whitespace-normal bg-white group-hover:bg-gray-50 transition-colors"
                     >
                       {rep.functionTitle}
                     </td>
@@ -534,7 +499,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
                         return (
                           <td
                             key={dayNum}
-                            className="px-0.5 py-1 text-center text-[10px] text-gray-300 bg-gray-50/50 border-r border-[#E5E7EB] select-none"
+                            className="px-0.5 py-1 text-center text-[10px] text-gray-300 bg-gray-50/50 border-r border-gray-200 select-none"
                           >
                             -
                           </td>
@@ -543,98 +508,85 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
 
                       const d = rep.days[i];
 
-                      // Weekend: distinct grey column shade (S, D)
                       if (d.isWeekend) {
                         return (
                           <td
                             key={dayNum}
-                            className="px-0.5 py-1 text-center text-[10px] text-gray-400 bg-gray-100/70 border-r border-[#E5E7EB] select-none"
+                            className="px-0.5 py-1 text-center text-[10px] text-gray-400 bg-gray-100/80 border-r border-gray-200 select-none"
                           >
                             -
                           </td>
                         );
                       }
 
-                      // Public Holiday
                       if (d.isHoliday) {
                         return (
                           <td
                             key={dayNum}
                             title={d.holidayName || 'Public Holiday'}
-                            className="px-0.5 py-1 text-center text-[10px] text-emerald-700 font-semibold bg-emerald-50/50 border-r border-[#E5E7EB]"
+                            className="px-0.5 py-1 text-center text-[10px] text-emerald-600 font-semibold bg-emerald-50/40 border-r border-gray-200"
                           >
                             -
                           </td>
                         );
                       }
 
-                      // Vacation Leave (CO): red letters "CO" on red-100 fill directly in cell, no pill, no container
                       if (d.isCO) {
                         return (
                           <td
                             key={dayNum}
                             title="Concediu de Odihnă (8h)"
-                            className="px-0.5 py-1 text-center text-[11px] font-bold bg-red-100 text-[#E31B23] border-r border-[#E5E7EB]"
+                            className="px-0.5 py-1 text-center text-[11px] font-bold bg-red-50/60 text-[#E31B23] border-r border-gray-200"
                           >
                             CO
                           </td>
                         );
                       }
 
-                      // Standard working day auto-filled from Jira (8h)
                       return (
                         <td
                           key={dayNum}
-                          className="px-0.5 py-1 text-center text-[11px] font-normal text-[#111827] bg-white group-hover:bg-[#F9FAFB] border-r border-[#E5E7EB]"
+                          className="px-0.5 py-1 text-center text-[11px] font-normal text-[#111827] bg-white group-hover:bg-gray-50 border-r border-gray-200 transition-colors"
                         >
                           {d.workedHours}
                         </td>
                       );
                     })}
 
-                    {/* 5. Summary columns (Light grey fill to separate from white day grid) */}
-                    {/* Total ore lucrate: bold (headline number per person) */}
-                    <td className="px-2 py-1 text-right text-[11px] font-bold text-[#111827] bg-[#F9FAFB] group-hover:bg-[#F3F4F6] border-l-2 border-[#D1D5DB] border-r border-[#E5E7EB] tabular-nums">
+                    {/* 5. Summary columns */}
+                    <td className="px-2 py-1 text-right text-[11px] font-bold text-[#111827] bg-gray-50/70 group-hover:bg-gray-100/70 border-l border-r border-gray-200 tabular-nums transition-colors">
                       {rep.totalWorkedHours}
                     </td>
 
-                    {/* Norma: bolder (bold weight) */}
-                    <td className="px-1.5 py-1 text-right text-[11px] font-bold text-[#111827] bg-[#F9FAFB] group-hover:bg-[#F3F4F6] border-r border-[#E5E7EB] tabular-nums">
+                    <td className="px-1.5 py-1 text-right text-[11px] font-bold text-[#111827] bg-gray-50/70 group-hover:bg-gray-100/70 border-r border-gray-200 tabular-nums transition-colors">
                       {rep.normaHours}
                     </td>
 
-                    {/* CO (hours): regular weight matching day numbers */}
-                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-[#111827] bg-[#F9FAFB] group-hover:bg-[#F3F4F6] border-r border-[#E5E7EB] tabular-nums">
+                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-gray-700 bg-gray-50/70 group-hover:bg-gray-100/70 border-r border-gray-200 tabular-nums transition-colors">
                       {rep.coHours}
                     </td>
 
-                    {/* BO (hours): regular weight matching day numbers */}
-                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-[#111827] bg-[#F9FAFB] group-hover:bg-[#F3F4F6] border-r border-[#E5E7EB] tabular-nums">
+                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-gray-700 bg-gray-50/70 group-hover:bg-gray-100/70 border-r border-gray-200 tabular-nums transition-colors">
                       {rep.boHours}
                     </td>
 
-                    {/* CFS (hours): regular weight matching day numbers */}
-                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-[#111827] bg-[#F9FAFB] group-hover:bg-[#F3F4F6] border-r border-[#E5E7EB] tabular-nums">
+                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-gray-700 bg-gray-50/70 group-hover:bg-gray-100/70 border-r border-gray-200 tabular-nums transition-colors">
                       {rep.cfsHours}
                     </td>
 
-                    {/* Zile CO: regular weight matching day numbers */}
-                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-[#111827] bg-[#F9FAFB] group-hover:bg-[#F3F4F6] border-r border-[#E5E7EB] tabular-nums">
+                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-gray-700 bg-gray-50/70 group-hover:bg-gray-100/70 border-r border-gray-200 tabular-nums transition-colors">
                       {rep.zileCO}
                     </td>
 
-                    {/* Zile BO: regular weight matching day numbers */}
-                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-[#111827] bg-[#F9FAFB] group-hover:bg-[#F3F4F6] border-r border-[#E5E7EB] tabular-nums">
+                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-gray-700 bg-gray-50/70 group-hover:bg-gray-100/70 border-r border-gray-200 tabular-nums transition-colors">
                       {rep.zileBO}
                     </td>
 
-                    {/* Zile deleg: regular weight matching day numbers */}
-                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-[#111827] bg-[#F9FAFB] group-hover:bg-[#F3F4F6] border-r border-[#E5E7EB] tabular-nums">
+                    <td className="px-1.5 py-1 text-right text-[11px] font-normal text-gray-700 bg-gray-50/70 group-hover:bg-gray-100/70 border-r border-gray-200 tabular-nums transition-colors">
                       {rep.zileDeleg}
                     </td>
 
-                    {/* Zile neangajat: regular weight matching day numbers */}
-                    <td className="px-2 py-1 text-right text-[11px] font-normal text-[#111827] bg-[#F9FAFB] group-hover:bg-[#F3F4F6] tabular-nums">
+                    <td className="px-2 py-1 text-right text-[11px] font-normal text-gray-700 bg-gray-50/70 group-hover:bg-gray-100/70 tabular-nums transition-colors">
                       {rep.zileNeangajat}
                     </td>
                   </tr>
@@ -647,12 +599,9 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
 
       {/* Toast Feedback Notification */}
       {toastMessage && (
-        <div
-          style={{ borderRadius: '8px' }}
-          className="fixed bottom-6 right-6 z-50 bg-[#111827] text-white px-4 py-3 shadow-xl border border-gray-800 flex items-center gap-2.5 text-xs animate-in slide-in-from-bottom-2"
-        >
-          <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
-          <span>{toastMessage}</span>
+        <div className="fixed bottom-6 right-6 z-50 bg-[#111827] text-white px-4 py-3 shadow-lg border border-gray-800 rounded-xl flex items-center gap-2.5 text-xs">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span className="text-gray-100">{toastMessage}</span>
         </div>
       )}
     </div>

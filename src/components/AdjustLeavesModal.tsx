@@ -18,7 +18,6 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
   employees,
   targetEmployeeId,
 }) => {
-  // Employee search and select
   const [employeeQuery, setEmployeeQuery] = useState('');
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(() => {
     if (targetEmployeeId) {
@@ -29,7 +28,6 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
   });
   const [isEmployeeDropdownOpen, setIsEmployeeDropdownOpen] = useState(false);
 
-  // Sync selectedEmployee when modal opens or targetEmployeeId changes
   React.useEffect(() => {
     if (isOpen) {
       setEmployeeQuery('');
@@ -46,13 +44,8 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
     }
   }, [isOpen, targetEmployeeId, employees]);
 
-  // Adjustment Type (Add Days / Deduct Days)
   const [adjustmentType, setAdjustmentType] = useState<'add' | 'deduct'>('add');
-
-  // Number of Days: default 1
   const [days, setDays] = useState<number | ''>(1);
-
-  // Description (Required text area, placeholder "Reason for adjustment...")
   const [reason, setReason] = useState<string>('');
 
   const currentBalance = selectedEmployee?.daysRemaining ?? null;
@@ -81,32 +74,28 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#111827]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="bg-white max-w-lg w-full border border-[#E5E7EB] shadow-2xl overflow-hidden my-auto"
-        style={{ borderRadius: '12px' }}
+        className="bg-white max-w-lg w-full border border-gray-200 rounded-xl shadow-2xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
-          <h2 className="text-base font-medium text-[#111827]">
-            Adjust Leave Balance
+        <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+          <h2 className="text-base font-bold text-[#111827]">
+            Adjust leave balance
           </h2>
           <button
             onClick={onClose}
-            style={{ borderRadius: '8px' }}
-            className="w-7 h-7 text-[#6B7280] hover:text-[#111827] flex items-center justify-center hover:bg-gray-100 transition-colors"
+            className="w-8 h-8 rounded-lg text-gray-400 hover:text-[#111827] flex items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {/* Employee search (2/3) and Number of Days (1/3) on the SAME row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {/* Employee field - 2/3 width */}
             <div className="relative sm:col-span-2">
               <label className="block text-xs font-semibold text-[#111827] mb-1">
                 Employee
@@ -124,8 +113,7 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
                     setIsEmployeeDropdownOpen(true);
                     setEmployeeQuery('');
                   }}
-                  style={{ borderRadius: '8px' }}
-                  className="w-full h-[38px] text-xs pl-3 pr-8 bg-white border border-[#E5E7EB] focus:outline-none focus:border-[#E31B23] text-[#111827] font-medium"
+                  className="w-full h-9 text-xs pl-3 pr-8 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#111827]/15 focus:border-[#111827] text-[#111827] placeholder:text-gray-400 transition-colors"
                 />
                 {(selectedEmployee || employeeQuery) && (
                   <button
@@ -136,7 +124,7 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
                       setEmployeeQuery('');
                       setIsEmployeeDropdownOpen(false);
                     }}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center text-[#9CA3AF] hover:text-[#111827] hover:bg-gray-100 rounded-full transition-colors"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center text-gray-400 hover:text-[#111827] hover:bg-gray-100 rounded-md transition-colors cursor-pointer"
                     title="Clear employee"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -145,10 +133,7 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
               </div>
 
               {isEmployeeDropdownOpen && (
-                <div
-                  className="absolute left-0 right-0 top-full mt-1 bg-white border border-[#E5E7EB] shadow-lg max-h-48 overflow-y-auto z-20"
-                  style={{ borderRadius: '8px' }}
-                >
+                <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-48 overflow-y-auto z-20">
                   {filteredEmployees.map((emp) => (
                     <button
                       key={emp.id}
@@ -158,10 +143,10 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
                         setIsEmployeeDropdownOpen(false);
                         setEmployeeQuery('');
                       }}
-                      className="w-full text-left px-3 py-2 text-xs text-[#111827] hover:bg-gray-100 transition-colors flex items-center justify-between"
+                      className="w-full text-left px-3 py-2 text-xs text-[#111827] hover:bg-gray-50 transition-colors flex items-center justify-between cursor-pointer"
                     >
                       <span className="font-semibold">{emp.name}</span>
-                      <span className="text-[11px] text-[#6B7280]">
+                      <span className="text-[11px] text-gray-500">
                         Days left: {emp.daysRemaining}
                       </span>
                     </button>
@@ -170,7 +155,6 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
               )}
             </div>
 
-            {/* Number of Days field - 1/3 width */}
             <div className="sm:col-span-1">
               <label className="block text-xs font-semibold text-[#111827] mb-1">
                 Number of days
@@ -190,7 +174,6 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
                     if (isNaN(parsed)) {
                       setDays('');
                     } else {
-                      // Cannot go below 1
                       setDays(Math.max(1, parsed));
                     }
                   }
@@ -201,13 +184,11 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
                     setDays(1);
                   }
                 }}
-                style={{ borderRadius: '8px' }}
-                className="w-full h-[38px] text-xs px-3 bg-white border border-[#E5E7EB] focus:outline-none focus:border-[#E31B23] text-[#111827] font-medium"
+                className="w-full h-9 text-xs px-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#111827]/15 focus:border-[#111827] text-[#111827] transition-colors"
               />
             </div>
           </div>
 
-          {/* Adjustment Type: dropdown — Add Days / Deduct Days */}
           <div>
             <label className="block text-xs font-semibold text-[#111827] mb-1">
               Adjustment type
@@ -215,7 +196,7 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
             <CustomSelect
               value={adjustmentType}
               onChange={(e) => setAdjustmentType(e.target.value as 'add' | 'deduct')}
-              className="w-full h-[38px]"
+              className="w-full"
               wrapperClassName="w-full"
             >
               <option value="add">Add Days</option>
@@ -223,7 +204,6 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
             </CustomSelect>
           </div>
 
-          {/* Description: required text area, "Reason for adjustment..." */}
           <div>
             <label className="block text-xs font-semibold text-[#111827] mb-1">
               Description <span className="text-[#E31B23]">*</span>
@@ -234,20 +214,16 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
               placeholder="Reason for adjustment..."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              style={{ borderRadius: '8px' }}
-              className="w-full text-xs p-2.5 bg-white border border-[#E5E7EB] focus:outline-none focus:border-[#E31B23] text-[#111827] placeholder:text-[#6B7280]"
+              className="w-full text-xs px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#111827]/15 focus:border-[#111827] text-[#111827] placeholder:text-gray-400 transition-colors"
             />
           </div>
 
-          {/* Live balance preview: "Current balance: 14 days → New balance: 16 days (+2)" */}
-          <div
-            className="p-3 bg-[#F9FAFB] border border-[#E5E7EB] flex items-center text-xs"
-            style={{ borderRadius: '8px' }}
-          >
+          {/* Live balance preview */}
+          <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg flex items-center text-xs">
             {currentBalance !== null ? (
-              <span className="text-[#374151]">
-                <span className="font-normal">Current balance: {currentBalance} days →</span>{' '}
-                <span className="font-semibold">
+              <span className="text-gray-500">
+                <span>Current balance: {currentBalance} days →</span>{' '}
+                <span className="font-semibold text-[#111827]">
                   New balance:{' '}
                   {newBalance !== null && days !== ''
                     ? `${newBalance} days`
@@ -258,7 +234,7 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
                     {' '}
                     <span
                       className={`font-semibold ${
-                        adjustmentType === 'add' ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                        adjustmentType === 'add' ? 'text-emerald-600' : 'text-red-600'
                       }`}
                     >
                       ({adjustmentType === 'add' ? `+${days}` : `−${days}`})
@@ -267,18 +243,17 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
                 )}
               </span>
             ) : (
-              <span className="text-[#6B7280]">
+              <span className="text-gray-500">
                 Select an employee to see current and new balance.
               </span>
             )}
           </div>
 
-          {/* Buttons: Cancel + Save Adjustment */}
-          <div className="pt-2 flex items-center justify-end gap-3">
+          <div className="pt-2 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="text-xs font-semibold text-[#111827] hover:underline"
+              className="h-9 px-4 text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 rounded-lg transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -286,8 +261,7 @@ export const AdjustLeavesModal: React.FC<AdjustLeavesModalProps> = ({
             <button
               type="submit"
               disabled={!selectedEmployee || !reason.trim() || !days || Number(days) <= 0}
-              style={{ borderRadius: '8px' }}
-              className="px-4 py-2 text-xs font-semibold text-white transition-colors shadow-xs disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] disabled:cursor-not-allowed enabled:bg-[#E31B23] enabled:hover:bg-[#C9161E] enabled:font-bold"
+              className="h-9 px-4 text-xs font-semibold rounded-lg transition-colors shadow-xs disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed enabled:bg-[#E31B23] enabled:text-white enabled:hover:bg-[#c8161d] cursor-pointer"
             >
               Confirm adjustment
             </button>

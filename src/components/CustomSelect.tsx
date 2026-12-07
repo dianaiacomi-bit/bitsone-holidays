@@ -8,15 +8,6 @@ export interface CustomSelectProps extends React.SelectHTMLAttributes<HTMLSelect
   iconClassName?: string;
 }
 
-/**
- * Standard BitStone CustomSelect
- * Rule for all selectors:
- * - Lucide ChevronDown icon
- * - 12px left padding (pl-[12px])
- * - 12px right icon gap (right-[12px])
- * - 36px right padding on select (pr-[36px]) to ensure ample space before icon
- * - 8px border radius
- */
 export const CustomSelect: React.FC<CustomSelectProps> = ({
   children,
   className = '',
@@ -28,26 +19,27 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   const hasCustomBg = className.includes('bg-');
   const hasCustomText = className.includes('text-');
   const hasCustomBorder = className.includes('border-');
+  const hasCustomHeight = /\bh-/.test(className);
 
   return (
     <div className={`relative ${isFullWidth ? 'flex w-full' : 'inline-flex'} items-center ${wrapperClassName}`}>
       <select
-        style={{ borderRadius: '8px' }}
-        className={`appearance-none pl-[12px] pr-[36px] py-1.5 text-xs font-semibold focus:outline-none focus:border-[#E31B23] transition-colors cursor-pointer disabled:bg-gray-50 disabled:cursor-not-allowed ${
-          !hasCustomBg ? 'bg-white' : ''
-        } ${!hasCustomBorder ? 'border border-[#E5E7EB]' : ''} ${
-          !hasCustomText ? 'text-[#111827]' : ''
-        } ${isFullWidth ? 'w-full' : ''} ${className}`}
+        className={`appearance-none pl-3 pr-8 text-xs font-medium rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#111827]/15 focus:border-[#111827] transition-colors cursor-pointer disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed ${
+          !hasCustomHeight ? 'h-9' : ''
+        } ${!hasCustomBg ? 'bg-white' : ''} ${
+          !hasCustomBorder ? 'border-gray-200' : ''
+        } ${!hasCustomText ? 'text-[#111827]' : ''} ${
+          isFullWidth ? 'w-full' : ''
+        } ${className}`}
         {...props}
       >
         {children}
       </select>
       <ChevronDown
-        className={`w-3.5 h-3.5 absolute right-[12px] pointer-events-none stroke-[2] ${
-          iconClassName || 'text-[#6B7280]'
+        className={`w-3.5 h-3.5 absolute right-2.5 pointer-events-none ${
+          iconClassName || 'text-gray-500'
         }`}
       />
     </div>
   );
 };
-

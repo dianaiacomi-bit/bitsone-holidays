@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { Team, Employee, UserRole } from '../types/holiday';
 import { Search, Pencil, Plus } from 'lucide-react';
 
@@ -120,21 +120,18 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
       a.name.localeCompare(b.name)
     );
 
-    const pageTitle = teamLeadScope === '1team' ? 'My Team' : 'My Teams';
+    const pageTitle = teamLeadScope === '1team' ? 'My team' : 'My teams';
 
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-medium text-[#111827]">
+        <h1 className="text-2xl font-bold text-[#111827]">
           {pageTitle}
         </h1>
 
-        <div
-          className="bg-white border border-[#D1D5DB] shadow-xs overflow-hidden"
-          style={{ borderRadius: '12px' }}
-        >
+        <div className="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-12 min-h-[420px]">
             {/* Left team panel (always present, even for single team) */}
-            <div className="md:col-span-4 border-r border-[#D1D5DB] bg-[#F9FAFB] flex flex-col">
+            <div className="md:col-span-4 border-r border-gray-200 bg-gray-50/40 flex flex-col">
               <div className="overflow-y-auto flex-1">
                 {ledTeams.map((t) => {
                   const isSelected = t.id === currentTeamId;
@@ -147,14 +144,14 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
                     <button
                       key={t.id}
                       onClick={() => setSelectedTeamId(t.id)}
-                      className={`w-full text-left px-4 py-3.5 text-xs transition-colors flex items-center justify-between active:translate-x-[2px] ${
+                      className={`w-full text-left px-4 py-3 text-xs transition-colors flex items-center justify-between cursor-pointer ${
                         isSelected
-                          ? 'bg-red-100 font-bold text-[#E31B23] border-l-2 border-[#E31B23]'
-                          : 'text-[#111827] hover:bg-[#E5E7EB] font-medium'
+                          ? 'bg-[#E31B23]/5 font-semibold text-[#E31B23] border-l-2 border-[#E31B23]'
+                          : 'text-gray-700 hover:bg-gray-100/70 font-medium border-l-2 border-transparent'
                       }`}
                     >
                       <span className="truncate">{t.name}</span>
-                      <span className={`text-[11px] ${isSelected ? 'text-[#E31B23]' : 'text-[#6B7280]'}`}>
+                      <span className={`text-[11px] font-normal ${isSelected ? 'text-[#E31B23]/80' : 'text-gray-400'}`}>
                         {memberCount} members
                       </span>
                     </button>
@@ -168,19 +165,19 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
               <div className="overflow-x-auto flex-1">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#D1D5DB] bg-[#F3F4F6] text-[#374151] uppercase tracking-wider font-semibold text-[11px]">
+                    <tr className="border-b border-gray-200 bg-gray-50/70 text-gray-500 uppercase tracking-wider font-semibold text-[11px]">
                       <th className="px-5 py-3.5">NAME</th>
                       <th className="px-5 py-3.5 text-right">DAYS LEFT</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D1D5DB]">
+                  <tbody className="divide-y divide-gray-100">
                     {sortedTeamMembers.map((member) => (
                       <tr key={member.id} className="hover:bg-gray-50/70 transition-colors">
-                        <td className="px-5 py-3.5 font-medium text-[#111827] whitespace-nowrap">
-                          <span className="font-bold">{member.name}</span>
+                        <td className="px-5 py-3.5 text-[#111827] whitespace-nowrap">
+                          <span className="font-semibold">{member.name}</span>
                         </td>
                         <td className="px-5 py-3.5 text-right font-semibold text-[#111827] whitespace-nowrap">
-                          <span className={member.daysRemaining < 0 ? 'text-[#E31B23]' : ''}>
+                          <span className={member.daysRemaining < 0 ? 'text-red-600' : ''}>
                             {member.daysRemaining} days
                           </span>
                         </td>
@@ -198,9 +195,7 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
 
   // Super Admin view: Filter employees by search query and team selection
   const filteredEmployees = employees.filter((e) => {
-    // 1. Team filter
     if (!isMemberOfTeam(e, selectedTeamId)) return false;
-    // 2. Search query filter
     if (searchQuery.trim()) {
       return e.name.toLowerCase().includes(searchQuery.toLowerCase().trim());
     }
@@ -209,7 +204,6 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
 
   // Sort employees
   const displayedEmployees = [...filteredEmployees].sort((a, b) => {
-    // Column sort takes precedence if set
     if (sortColumn === 'name') {
       const cmp = a.name.localeCompare(b.name);
       return sortDirection === 'asc' ? cmp : -cmp;
@@ -219,7 +213,6 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
       return sortDirection === 'asc' ? cmp : -cmp;
     }
 
-    // Default sorting
     if (selectedTeamId === 'all') {
       if (a.isLead && !b.isLead) return -1;
       if (!a.isLead && b.isLead) return 1;
@@ -237,27 +230,25 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
     <div className="space-y-4">
       {/* Top area: Title + Search Bar (20px next to title) + Page Action Buttons (top-right) */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        {/* Title + Search bar next to title at 20px distance */}
         <div className="flex flex-wrap items-center gap-5">
-          <h1 className="text-2xl font-medium text-[#111827]">
+          <h1 className="text-2xl font-bold text-[#111827]">
             Employees ({employees.length})
           </h1>
 
-          {/* Search bar: 20px distance from title */}
-          <div className="relative w-48 sm:w-64">
-            <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          {/* Search bar */}
+          <div className="relative w-56 sm:w-64">
+            <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Search employee by name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ borderRadius: '8px' }}
-              className="w-full pl-9 pr-6 py-2 text-xs bg-white border border-[#D1D5DB] focus:outline-none focus:border-[#E31B23] text-[#111827] placeholder:text-[#9CA3AF] font-medium shadow-2xs"
+              className="w-full h-9 pl-8 pr-7 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#111827]/15 focus:border-[#111827] text-[#111827] placeholder:text-gray-400 shadow-2xs transition-colors"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#9CA3AF] hover:text-[#111827]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-gray-400 hover:text-[#111827] transition-colors cursor-pointer"
               >
                 ×
               </button>
@@ -267,22 +258,18 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
 
         {/* Action Buttons: Super Admin only */}
         {userRole === 'superadmin' && (
-          <div className="flex items-center gap-3">
-            {/* Adjust Leaves: outlined, pen icon, 8px */}
+          <div className="flex items-center gap-2.5">
             <button
               onClick={onOpenAdjustLeaves}
-              style={{ borderRadius: '8px' }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#111827] bg-white border border-[#E5E7EB] hover:bg-gray-50 transition-colors shadow-2xs whitespace-nowrap cursor-pointer active:scale-[0.98]"
+              className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 rounded-lg transition-colors shadow-2xs whitespace-nowrap cursor-pointer active:scale-[0.98]"
             >
-              <Pencil className="w-3.5 h-3.5 text-[#111827]" />
+              <Pencil className="w-3.5 h-3.5 text-gray-500" />
               <span>Adjust leaves</span>
             </button>
 
-            {/* Add Leave: red fill, 8px */}
             <button
               onClick={onOpenAddLeave}
-              style={{ borderRadius: '8px' }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C9161E] transition-colors shadow-xs whitespace-nowrap cursor-pointer active:scale-[0.98]"
+              className="h-9 inline-flex items-center gap-1.5 px-4 text-xs font-semibold text-white bg-[#E31B23] hover:bg-[#c8161d] rounded-lg transition-colors shadow-xs whitespace-nowrap cursor-pointer active:scale-[0.98]"
             >
               <Plus className="w-3.5 h-3.5 text-white stroke-[2.5]" />
               <span>Add leave</span>
@@ -292,33 +279,30 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
       </div>
 
       {/* Two-panel layout in one card container */}
-      <div
-        className="bg-white border border-[#D1D5DB] shadow-xs overflow-hidden"
-        style={{ borderRadius: '12px' }}
-      >
+      <div className="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12 min-h-[500px]">
           
           {/* Left panel — team list */}
-          <div className="md:col-span-4 border-r border-[#D1D5DB] bg-[#F9FAFB] flex flex-col">
+          <div className="md:col-span-4 border-r border-gray-200 bg-gray-50/40 flex flex-col">
             <div className="overflow-y-auto flex-1">
               
               {/* 1. "All employees" at the very TOP of the list */}
               <button
                 onClick={() => setSelectedTeamId('all')}
-                className={`w-full text-left px-4 py-3.5 text-xs transition-colors flex items-center justify-between active:translate-x-[2px] ${
+                className={`w-full text-left px-4 py-3 text-xs transition-colors flex items-center justify-between cursor-pointer ${
                   selectedTeamId === 'all'
-                    ? 'bg-red-100 font-bold text-[#E31B23] border-l-2 border-[#E31B23]'
-                    : 'text-[#111827] hover:bg-[#E5E7EB] font-medium'
+                    ? 'bg-[#E31B23]/5 font-semibold text-[#E31B23] border-l-2 border-[#E31B23]'
+                    : 'text-gray-700 hover:bg-gray-100/70 font-medium border-l-2 border-transparent'
                 }`}
               >
                 <span>All employees</span>
-                <span className={`text-[11px] ${selectedTeamId === 'all' ? 'text-[#E31B23]' : 'text-[#6B7280]'}`}>
+                <span className={`text-[11px] font-normal ${selectedTeamId === 'all' ? 'text-[#E31B23]/80' : 'text-gray-400'}`}>
                   60 members
                 </span>
               </button>
 
-              {/* 2. "TEAMS (5)" non-clickable section header below All Employees */}
-              <div className="px-4 py-2 bg-[#F9FAFB] text-[10px] font-bold tracking-wider text-[#9CA3AF] uppercase select-none cursor-default">
+              {/* 2. "TEAMS" non-clickable section header */}
+              <div className="px-4 py-2 bg-gray-50/80 text-[10px] font-semibold tracking-wider text-gray-400 uppercase select-none cursor-default">
                 TEAMS ({teams.length})
               </div>
 
@@ -331,14 +315,14 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
                   <button
                     key={t.id}
                     onClick={() => setSelectedTeamId(t.id)}
-                    className={`w-full text-left px-4 py-3.5 text-xs transition-colors flex items-center justify-between active:translate-x-[2px] ${
+                    className={`w-full text-left px-4 py-3 text-xs transition-colors flex items-center justify-between cursor-pointer ${
                       isSelected
-                        ? 'bg-red-100 font-bold text-[#E31B23] border-l-2 border-[#E31B23]'
-                        : 'text-[#111827] hover:bg-[#E5E7EB] font-medium'
+                        ? 'bg-[#E31B23]/5 font-semibold text-[#E31B23] border-l-2 border-[#E31B23]'
+                        : 'text-gray-700 hover:bg-gray-100/70 font-medium border-l-2 border-transparent'
                     }`}
                   >
                     <span className="truncate">{t.name}</span>
-                    <span className={`text-[11px] ${isSelected ? 'text-[#E31B23]' : 'text-[#6B7280]'}`}>
+                    <span className={`text-[11px] font-normal ${isSelected ? 'text-[#E31B23]/80' : 'text-gray-400'}`}>
                       {count} members
                     </span>
                   </button>
@@ -352,12 +336,11 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
             <div className="overflow-x-auto flex-1">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#D1D5DB] bg-[#F3F4F6] text-[#374151] uppercase tracking-wider font-semibold text-[11px]">
-                    {/* NAME with sort control */}
+                  <tr className="border-b border-gray-200 bg-gray-50/70 text-gray-500 uppercase tracking-wider font-semibold text-[11px]">
                     <th className="px-5 py-3.5">
                       <button
                         onClick={() => handleToggleSort('name')}
-                        className="inline-flex items-center gap-1 uppercase font-semibold text-[#374151] hover:text-[#111827]"
+                        className="inline-flex items-center gap-1 uppercase font-semibold text-gray-500 hover:text-[#111827] transition-colors cursor-pointer"
                       >
                         <span>NAME</span>
                         <SortTriangleIcon
@@ -367,16 +350,14 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
                       </button>
                     </th>
 
-                    {/* TEAM column: Shown ONLY in All Employees view */}
                     {selectedTeamId === 'all' && (
                       <th className="px-5 py-3.5">TEAM</th>
                     )}
 
-                    {/* DAYS LEFT with sort control */}
                     <th className="px-5 py-3.5 text-right">
                       <button
                         onClick={() => handleToggleSort('days')}
-                        className="inline-flex items-center gap-1 uppercase font-semibold text-[#374151] hover:text-[#111827] ml-auto"
+                        className="inline-flex items-center gap-1 uppercase font-semibold text-gray-500 hover:text-[#111827] ml-auto transition-colors cursor-pointer"
                       >
                         <span>DAYS LEFT</span>
                         <SortTriangleIcon
@@ -387,18 +368,18 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D1D5DB]">
+                <tbody className="divide-y divide-gray-100">
                   {displayedEmployees.length === 0 ? (
                     <tr>
                       <td
                         colSpan={selectedTeamId === 'all' ? 3 : 2}
-                        className="px-5 py-12 text-center text-xs text-[#6B7280]"
+                        className="px-5 py-12 text-center text-xs text-gray-500"
                       >
                         No employees found matching your criteria.
                       </td>
                     </tr>
                   ) : (
-                    displayedEmployees.map((member, idx) => {
+                    displayedEmployees.map((member) => {
                       const cleanTeamName = (name: string) =>
                         name.replace(/\bteam\b/gi, '').replace(/\s{2,}/g, ' ').trim();
 
@@ -412,39 +393,31 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
                         ? member.isLead
                         : Boolean(selectedTeam && (member.id === selectedTeam.leadId || member.name === selectedTeam.leadName));
 
-                      const openUpwards = idx >= displayedEmployees.length - 2;
-
                       return (
                         <tr
                           key={member.id}
                           onClick={() => onSelectEmployee?.(member)}
-                          className="hover:bg-gray-50/80 transition-colors cursor-pointer group"
+                          className="hover:bg-gray-50/70 transition-colors cursor-pointer group"
                         >
-                          {/* NAME cell - vertically centered */}
-                          <td className="px-5 py-3.5 align-middle font-medium text-[#111827] whitespace-nowrap">
-                            <span className="font-bold group-hover:text-[#E31B23] transition-colors">
+                          <td className="px-5 py-3.5 align-middle text-[#111827] whitespace-nowrap">
+                            <span className="font-semibold group-hover:text-[#E31B23] transition-colors">
                               {member.name}
                             </span>
                             {showLeadBadge && (
-                              <span
-                                style={{ borderRadius: '40px' }}
-                                className="ml-3 inline-block bg-[#111827] text-white text-[11px] font-semibold px-2.5 py-0.5 align-middle"
-                              >
+                              <span className="ml-2.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#111827] text-white align-middle">
                                 Team Lead
                               </span>
                             )}
                           </td>
 
-                          {/* TEAM column: wraps to second line, vertically centered */}
                           {selectedTeamId === 'all' && (
-                            <td className="px-5 py-3.5 align-middle text-[#4B5563] text-xs font-normal whitespace-normal break-words max-w-[260px]">
+                            <td className="px-5 py-3.5 align-middle text-gray-500 text-xs font-normal whitespace-normal break-words max-w-[260px]">
                               {teamDisplay}
                             </td>
                           )}
 
-                          {/* DAYS LEFT cell - vertically centered */}
                           <td className="px-5 py-3.5 align-middle text-right font-semibold text-[#111827] whitespace-nowrap">
-                            <span className={member.daysRemaining < 0 ? 'text-[#E31B23]' : ''}>
+                            <span className={member.daysRemaining < 0 ? 'text-red-600' : ''}>
                               {member.daysRemaining} days
                             </span>
                           </td>

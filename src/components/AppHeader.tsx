@@ -49,14 +49,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   const isSimpleUser = currentRole === 'employee';
 
   return (
-    <header className="bg-white border-b border-[#E5E7EB] sticky top-0 z-30">
-      {/* 1. Prototype Testing Bar (Only 3 roles as explicitly instructed) */}
+    <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
+      {/* 1. Prototype Testing Bar */}
       <div className="bg-[#111827] text-gray-300 text-[11px] px-4 py-1.5 flex flex-wrap items-center justify-between border-b border-gray-800">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#E31B23]" />
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
           <span className="font-semibold text-white">Role Testing:</span>
           <span className="text-gray-300">
-            Active as <strong>{currentUser.name}</strong> ({currentRole === 'superadmin' ? 'SUPER ADMIN' : currentRole === 'lead' ? 'TEAM LEAD' : 'SIMPLE USER'})
+            Active as <strong className="text-white font-semibold">{currentUser.name}</strong> ({currentRole === 'superadmin' ? 'SUPER ADMIN' : currentRole === 'lead' ? 'TEAM LEAD' : 'SIMPLE USER'})
           </span>
         </div>
 
@@ -64,8 +64,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <span className="text-gray-400 mr-1">Switch Role:</span>
           <button
             onClick={() => onChangeRole('superadmin')}
-            style={{ borderRadius: '8px' }}
-            className={`px-2.5 py-0.5 font-semibold transition-colors ${
+            className={`px-2.5 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
               currentRole === 'superadmin'
                 ? 'bg-[#E31B23] text-white'
                 : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -75,8 +74,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </button>
           <button
             onClick={() => onChangeRole('lead')}
-            style={{ borderRadius: '8px' }}
-            className={`px-2.5 py-0.5 font-semibold transition-colors ${
+            className={`px-2.5 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
               currentRole === 'lead'
                 ? 'bg-[#E31B23] text-white'
                 : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -86,8 +84,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </button>
           <button
             onClick={() => onChangeRole('employee')}
-            style={{ borderRadius: '8px' }}
-            className={`px-2.5 py-0.5 font-semibold transition-colors ${
+            className={`px-2.5 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
               currentRole === 'employee'
                 ? 'bg-[#E31B23] text-white'
                 : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -102,10 +99,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               <span className="text-gray-400 mr-1">Teams:</span>
               <button
                 onClick={() => onTeamLeadScopeChange?.('1team')}
-                style={{ borderRadius: '8px' }}
-                className={`px-2.5 py-0.5 font-semibold transition-colors ${
+                className={`px-2.5 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
                   teamLeadScope === '1team'
-                    ? 'bg-[#E31B23] text-white'
+                    ? 'bg-white text-[#111827]'
                     : 'text-gray-300 hover:text-white hover:bg-gray-800'
                 }`}
               >
@@ -113,10 +109,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               </button>
               <button
                 onClick={() => onTeamLeadScopeChange?.('3teams')}
-                style={{ borderRadius: '8px' }}
-                className={`px-2.5 py-0.5 font-semibold transition-colors ${
+                className={`px-2.5 py-0.5 rounded-md font-medium transition-colors cursor-pointer ${
                   teamLeadScope === '3teams'
-                    ? 'bg-[#E31B23] text-white'
+                    ? 'bg-white text-[#111827]'
                     : 'text-gray-300 hover:text-white hover:bg-gray-800'
                 }`}
               >
@@ -133,71 +128,66 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <div className="flex items-center gap-5">
           <button
             onClick={onBackToHub}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B7280] hover:text-[#111827] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-[#111827] transition-colors cursor-pointer"
           >
             <Home className="w-4 h-4" />
             <span>HUB</span>
           </button>
 
-          <div className="h-5 w-px bg-[#E5E7EB]" />
+          <div className="h-5 w-px bg-gray-200" />
 
-          {/* BitStone Holidays (Figtree 700, dark) */}
-          <span
-            className="text-lg font-bold text-[#111827] tracking-tight whitespace-nowrap"
-            style={{ fontFamily: 'Figtree, sans-serif', fontWeight: 700 }}
-          >
+          <span className="text-lg font-bold text-[#111827] tracking-tight whitespace-nowrap">
             BitStone Holidays
           </span>
         </div>
 
-        {/* Center: Page Navigation (NOT pill tabs! Text nav items with red bottom underline on active page)
-            Hidden for Simple User as per prompt */}
+        {/* Center: Page Navigation */}
         {!isSimpleUser && (
           <nav className="hidden md:flex items-center gap-8 h-full">
-            {/* 1. My Leaves (Super Admin and Team Lead only) */}
+            {/* 1. My leaves */}
             <button
               onClick={() => onSelectPage('myleaves')}
-              className={`h-full text-xs font-semibold text-[#111827] flex items-center transition-colors relative ${
+              className={`h-full text-xs font-semibold flex items-center transition-colors relative cursor-pointer ${
                 currentPage === 'myleaves'
-                  ? 'border-b-2 border-[#E31B23]'
-                  : ''
+                  ? 'text-[#111827] border-b-2 border-[#E31B23]'
+                  : 'text-gray-500 hover:text-[#111827] border-b-2 border-transparent'
               }`}
             >
-              My Leaves
+              My leaves
             </button>
 
             {/* 2. Requests */}
             <button
               onClick={() => onSelectPage('requests')}
-              className={`h-full text-xs font-semibold text-[#111827] flex items-center transition-colors relative ${
+              className={`h-full text-xs font-semibold flex items-center transition-colors relative cursor-pointer ${
                 currentPage === 'requests'
-                  ? 'border-b-2 border-[#E31B23]'
-                  : ''
+                  ? 'text-[#111827] border-b-2 border-[#E31B23]'
+                  : 'text-gray-500 hover:text-[#111827] border-b-2 border-transparent'
               }`}
             >
               Requests
             </button>
 
-            {/* 3. Employees / My Team(s) */}
+            {/* 3. Employees / My team(s) */}
             <button
               onClick={() => onSelectPage('employees')}
-              className={`h-full text-xs font-semibold text-[#111827] flex items-center transition-colors relative ${
+              className={`h-full text-xs font-semibold flex items-center transition-colors relative cursor-pointer ${
                 currentPage === 'employees'
-                  ? 'border-b-2 border-[#E31B23]'
-                  : ''
+                  ? 'text-[#111827] border-b-2 border-[#E31B23]'
+                  : 'text-gray-500 hover:text-[#111827] border-b-2 border-transparent'
               }`}
             >
-              {currentRole === 'lead' ? 'My Team(s)' : 'Employees'}
+              {currentRole === 'lead' ? 'My team(s)' : 'Employees'}
             </button>
 
             {/* 4. Reports (Super Admin only) */}
             {currentRole === 'superadmin' && (
               <button
                 onClick={() => onSelectPage('reports')}
-                className={`h-full text-xs font-semibold text-[#111827] flex items-center transition-colors relative ${
+                className={`h-full text-xs font-semibold flex items-center transition-colors relative cursor-pointer ${
                   currentPage === 'reports'
-                    ? 'border-b-2 border-[#E31B23]'
-                    : ''
+                    ? 'text-[#111827] border-b-2 border-[#E31B23]'
+                    : 'text-gray-500 hover:text-[#111827] border-b-2 border-transparent'
                 }`}
               >
                 Reports
@@ -208,12 +198,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
         {/* Right side: Avatar only */}
         <div className="flex items-center gap-3">
-
-          {/* Avatar: circular initials only. No user name text next to it. Clicking opens dropdown */}
           <div className="relative pl-1" ref={avatarRef}>
             <button
               onClick={() => setIsAvatarMenuOpen(!isAvatarMenuOpen)}
-              className="w-8 h-8 rounded-full bg-[#111827] text-white flex items-center justify-center text-xs font-bold hover:ring-2 hover:ring-[#E31B23] transition-all tracking-wider focus:outline-none"
+              className="w-9 h-9 rounded-full bg-[#111827] text-white hover:ring-2 hover:ring-[#E31B23] focus:outline-none focus:ring-2 focus:ring-[#E31B23] flex items-center justify-center text-xs font-bold transition-all tracking-wider cursor-pointer"
               title="User profile"
             >
               {initials}
@@ -222,14 +210,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             {/* Dropdown menu showing: full name, email address, and a Logout item */}
             {isAvatarMenuOpen && (
               <div
-                style={{ borderRadius: '8px' }}
-                className="absolute right-0 top-full mt-2 w-56 bg-white border border-[#E5E7EB] shadow-lg py-2 z-50 animate-in fade-in"
+                className="absolute right-0 top-full mt-2 w-56 bg-white border border-gray-200 rounded-xl shadow-lg py-2 z-50"
               >
-                <div className="px-4 py-2 border-b border-[#E5E7EB]">
+                <div className="px-4 py-2 border-b border-gray-100">
                   <div className="text-xs font-bold text-[#111827]">
                     {currentUser.name}
                   </div>
-                  <div className="text-[11px] text-[#6B7280] truncate mt-0.5">
+                  <div className="text-[11px] text-gray-500 truncate mt-0.5">
                     {currentUser.email}
                   </div>
                 </div>
@@ -240,10 +227,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                       setIsAvatarMenuOpen(false);
                       onBackToHub();
                     }}
-                    style={{ borderRadius: '6px' }}
-                    className="w-full text-left px-3 py-1.5 text-xs text-[#111827] hover:bg-gray-100 flex items-center gap-2 transition-colors font-medium"
+                    className="w-full text-left px-3 py-1.5 rounded-lg text-xs text-[#111827] hover:bg-gray-50 flex items-center gap-2 transition-colors font-medium cursor-pointer"
                   >
-                    <LogOut className="w-3.5 h-3.5 text-[#6B7280]" />
+                    <LogOut className="w-3.5 h-3.5 text-gray-500" />
                     <span>Logout</span>
                   </button>
                 </div>
@@ -255,28 +241,36 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
       {/* Mobile nav for smaller screens (hidden for Simple User) */}
       {!isSimpleUser && (
-        <div className="md:hidden flex items-center justify-around border-t border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#111827]">
+        <div className="md:hidden flex items-center justify-around border-t border-gray-200 bg-gray-50 text-xs font-semibold text-[#111827]">
+          <button
+            onClick={() => onSelectPage('myleaves')}
+            className={`py-2 px-3 transition-colors ${
+              currentPage === 'myleaves' ? 'border-b-2 border-[#E31B23] font-bold text-[#111827]' : 'text-gray-500'
+            }`}
+          >
+            My leaves
+          </button>
           <button
             onClick={() => onSelectPage('requests')}
-            className={`py-2 px-3 ${
-              currentPage === 'requests' ? 'border-b-2 border-[#E31B23] font-bold text-[#E31B23]' : ''
+            className={`py-2 px-3 transition-colors ${
+              currentPage === 'requests' ? 'border-b-2 border-[#E31B23] font-bold text-[#111827]' : 'text-gray-500'
             }`}
           >
             Requests
           </button>
           <button
             onClick={() => onSelectPage('employees')}
-            className={`py-2 px-3 ${
-              currentPage === 'employees' ? 'border-b-2 border-[#E31B23] font-bold text-[#E31B23]' : ''
+            className={`py-2 px-3 transition-colors ${
+              currentPage === 'employees' ? 'border-b-2 border-[#E31B23] font-bold text-[#111827]' : 'text-gray-500'
             }`}
           >
-            {currentRole === 'lead' ? 'My Team(s)' : 'Employees'}
+            {currentRole === 'lead' ? 'My team(s)' : 'Employees'}
           </button>
           {currentRole === 'superadmin' && (
             <button
               onClick={() => onSelectPage('reports')}
-              className={`py-2 px-3 ${
-                currentPage === 'reports' ? 'border-b-2 border-[#E31B23] font-bold text-[#E31B23]' : ''
+              className={`py-2 px-3 transition-colors ${
+                currentPage === 'reports' ? 'border-b-2 border-[#E31B23] font-bold text-[#111827]' : 'text-gray-500'
               }`}
             >
               Reports
