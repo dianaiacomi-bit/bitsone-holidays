@@ -425,9 +425,9 @@ export const RequestsPage: React.FC<RequestsPageProps> = ({
                                           onDeny(req.id);
                                           setOpenMenuId(null);
                                         }}
-                                        className="w-full text-left px-2.5 py-1.5 text-[#111827] hover:bg-red-50 hover:text-red-600 flex items-center gap-2 transition-colors cursor-pointer"
+                                        className="w-full text-left px-2.5 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2 transition-colors cursor-pointer"
                                       >
-                                        <X className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                                        <X className="w-3.5 h-3.5 text-gray-500 shrink-0" />
                                         <span>Deny</span>
                                       </button>
                                       <button
@@ -445,9 +445,9 @@ export const RequestsPage: React.FC<RequestsPageProps> = ({
                                           onDelete?.(req.id);
                                           setOpenMenuId(null);
                                         }}
-                                        className="w-full text-left px-2.5 py-1.5 text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors cursor-pointer"
+                                        className="w-full text-left px-2.5 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2 transition-colors cursor-pointer"
                                       >
-                                        <Trash2 className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                                        <Trash2 className="w-3.5 h-3.5 text-gray-500 shrink-0" />
                                         <span>Delete</span>
                                       </button>
                                     </>
@@ -458,7 +458,7 @@ export const RequestsPage: React.FC<RequestsPageProps> = ({
                                           onCancelRequest?.(req.id);
                                           setOpenMenuId(null);
                                         }}
-                                        className="w-full text-left px-2.5 py-1.5 text-[#111827] hover:bg-red-50 hover:text-red-600 flex items-center gap-2 transition-colors cursor-pointer"
+                                        className="w-full text-left px-2.5 py-1.5 text-[#111827] hover:bg-gray-50 flex items-center gap-2 transition-colors cursor-pointer"
                                       >
                                         <Ban className="w-3.5 h-3.5 text-gray-500 shrink-0" />
                                         <span>Cancel</span>

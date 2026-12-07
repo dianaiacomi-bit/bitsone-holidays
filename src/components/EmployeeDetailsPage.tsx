@@ -77,15 +77,6 @@ export const EmployeeDetailsPage: React.FC<EmployeeDetailsPageProps> = ({
     return () => document.removeEventListener('click', handleClickOutside);
   }, [showAdjustmentsTooltip]);
 
-  const adjustmentsBreakdownText = useMemo(() => {
-    if (employeeAdjustmentsForYear.length === 0) return '';
-    const items = employeeAdjustmentsForYear.map((adj) => {
-      const sign = adj.adjustmentType === 'add' ? '+' : '-';
-      return `${sign}${adj.days} ${adj.description || 'Adjustment'}`;
-    });
-    return `Base allocation: ${baseAllocation} days + Adjustments: ${items.join(', ')} = Total: ${baseAllocation + totalAdjustedDays} days`;
-  }, [employeeAdjustmentsForYear, baseAllocation, totalAdjustedDays]);
-
   // Leave requests for this employee in the selected year
   const employeeRequestsForYear = useMemo(() => {
     return requests.filter(
@@ -309,14 +300,58 @@ BitStone Holidays · hub.bitstone.eu`;
 
                   <div
                     role="tooltip"
-                    className={`absolute bottom-full left-0 sm:left-1/2 sm:-translate-x-1/2 mb-2 px-3 py-2 text-xs font-normal text-gray-100 bg-[#111827] border border-gray-800 rounded-lg shadow-xl z-50 pointer-events-none transition-all duration-150 max-w-[280px] sm:max-w-none sm:whitespace-nowrap ${
+                    className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-60 px-3.5 py-2.5 text-xs leading-snug text-left font-normal text-gray-100 bg-[#111827] border border-gray-800 rounded-lg shadow-xl z-50 pointer-events-none transition-all duration-150 ${
                       showAdjustmentsTooltip
                         ? 'opacity-100 visible'
                         : 'opacity-0 invisible group-hover:opacity-100 group-hover:visible'
                     }`}
                   >
-                    {adjustmentsBreakdownText}
-                    <div className="absolute top-full left-3 sm:left-1/2 sm:-translate-x-1/2 -mt-px border-4 border-transparent border-t-[#111827]" />
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-gray-300">Base allocation</span>
+                        <span className="font-medium text-white tabular-nums shrink-0">
+                          {baseAllocation} {baseAllocation === 1 ? 'day' : 'days'}
+                        </span>
+                      </div>
+
+                      <div className="pt-1.5 border-t border-gray-800 space-y-1">
+                        <div className="text-[11px] font-medium text-gray-400">
+                          Adjustments
+                        </div>
+                        {employeeAdjustmentsForYear.map((adj) => {
+                          const sign = adj.adjustmentType === 'add' ? '+' : '-';
+                          return (
+                            <div
+                              key={adj.id}
+                              className="flex items-start justify-between gap-3"
+                            >
+                              <span className="text-gray-300 break-words">
+                                {adj.description || 'Adjustment'}
+                              </span>
+                              <span
+                                className={`font-medium tabular-nums shrink-0 ${
+                                  adj.adjustmentType === 'add'
+                                    ? 'text-emerald-400'
+                                    : 'text-rose-400'
+                                }`}
+                              >
+                                {sign}
+                                {adj.days} {adj.days === 1 ? 'day' : 'days'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="pt-1.5 border-t border-gray-700 flex items-center justify-between gap-3">
+                        <span className="font-semibold text-white">Total</span>
+                        <span className="font-semibold text-white tabular-nums shrink-0">
+                          {totalEffectiveDays}{' '}
+                          {totalEffectiveDays === 1 ? 'day' : 'days'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-[#111827]" />
                   </div>
                 </div>
               )}
